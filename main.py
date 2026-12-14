@@ -1,12 +1,14 @@
 import os
-i,o=[os.getenv('MAKEFUN_'+k+'_DIR','/'+k.lower())+'/'for k in('INPUT','OUTPUT')]
+i=os.getenv('MAKEFUN_INPUT_DIR','/input')+'/'
+o=os.getenv('MAKEFUN_OUTPUT_DIR','/output')+'/'
 f,=os.listdir(i)
-a=open(i+f).read().split();p=1;r=[]
-while a[p:]:
- R,C=map(int,a[p:p+2]);C+=1;p+=2
- g='#'*C+'#'.join(a[p:p+R])+'#'*C;p+=R
- q={g.find('S')};e=g.find('E');v=q;d=0
- while q and e not in q:
-  q={n+x for n in q for x in(1,-1,C,-C)if g[n+x]!='#'}-v;v|=q;d+=1
- r+=str(d if e in q else-1),
-open(o+f[:-2]+'out','w').write('\n'.join(r))
+a=open(i+f).read().split()[1:]
+w=open(o+f[:-2]+'out','w').write
+while a:
+ R=int(a[0]);C=int(a[1])+1;g='#'.join(a[2:R+2])+'#'*C;a=a[R+2:]
+ q=[g.find('S')]
+ d=[0]*99999
+ for n in q:
+  for m in(n+1,n-1,n+C,n-C):
+   if g[m]>'#'and not d[m]:d[m]=d[n]+1;q+=m,
+ w(str(d[g.find('E')]or-1)+'\n')
