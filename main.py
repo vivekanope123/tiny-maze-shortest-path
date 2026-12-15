@@ -1,14 +1,18 @@
 import os
-i=os.environ['MAKEFUN_INPUT_DIR']+'/'
-o=os.environ['MAKEFUN_OUTPUT_DIR']+'/'
-f,=os.listdir(i)
-a=open(i+f).read().split()[1:]
-w=open(o+f[:-2]+'out','w')
-while a:
- R=int(a.pop(0));C=int(a.pop(0))+1;g='#'.join(a[:R])+'#'*C;a=a[R:]
- q=[g.find('E')]
- d=[0]*99999
- for n in q:
-  for m in(n+1,n-1,n+C,n-C):
-   if g[m]>'#'and not d[m]:d[m]=d[n]+1;q+=m,
- print(d[g.find('S')]or-1,file=w)
+input = os.environ["MAKEFUN_INPUT_DIR"] + "/"
+output = os.environ["MAKEFUN_OUTPUT_DIR"] + "/"
+file, = os.listdir(input)
+lines = open(input + file).read().split()[1:]
+out = open(output + file[:-2] + "out", "w")
+while lines:
+    rows = int(lines.pop(0))
+    cols = int(lines.pop(0)) + 1
+    cells = "#".join(lines.pop(0) for row in range(rows)) + "#" * cols
+    queue = [cells.find("E")]
+    dist = [0] * len(cells)
+    for node in queue:
+        for nxt in (node + cols, node - cols, node + 1, node - 1):
+            if not dist[nxt] and cells[nxt] > "#":
+                dist[nxt] = dist[node] + 1
+                queue.append(nxt)
+    print(dist[cells.find("S")] or -1, file = out)
